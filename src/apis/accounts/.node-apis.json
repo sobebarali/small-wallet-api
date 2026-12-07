@@ -1,0 +1,13 @@
+{
+	"version": 1,
+	"files": {
+		"handlers/create.accounts.ts": "8352fb3df493dc4d",
+		"handlers/deposit.accounts.ts": "bb335e1da74bfb4b",
+		"handlers/get.accounts.ts": "da09e07732da7fc1",
+		"repository/create.accounts.ts": "8742fb131630fa95",
+		"repository/deposit.accounts.ts": "e58652094277a314",
+		"repository/get.accounts.ts": "5692cd0821d0f160",
+		"validators/deposit.accounts.ts": "51c9f1e92c494133",
+		"validators/get.accounts.ts": "66e900557f21c131"
+	}
+}

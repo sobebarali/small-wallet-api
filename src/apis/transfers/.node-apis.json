@@ -1,0 +1,8 @@
+{
+	"version": 1,
+	"files": {
+		"handlers/create.transfers.ts": "c7c96abd6985215f",
+		"repository/create.transfers.ts": "d15fb56d67148a06",
+		"validators/create.transfers.ts": "549831aa22d6014a"
+	}
+}
