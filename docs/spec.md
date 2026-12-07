@@ -1,6 +1,6 @@
 # Wallet service
 
-Status: v1 QA-verified 2026-12-07 on `9f57914`. `**(v2)**` built: optional `Idempotency-Key` on deposits and transfers; `bun test` 66 pass, each idempotency guard shown to bite. QA against the running server pending.
+Status: v1 QA-verified 2026-12-07 on `9f57914`. `**(v2)**` QA-verified 2026-12-07 on `aa53343`: optional `Idempotency-Key` on deposits and transfers; `bun test` 66 pass, each idempotency guard shown to bite; 117 QA rows over HTTP (incl. 25 parallel same-key transfers, one effect), 0 failures, log 158 in / 158 out, no 5xx.
 
 A small HTTP wallet: accounts hold a balance in paise, money comes in by deposit and moves between accounts by transfer.
 
