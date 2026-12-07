@@ -9,9 +9,10 @@ import type {
 
 export default async function getAccountsHandler({
 	id,
+	context,
 }: typePayload & { context: AppContext }): Promise<typeResult> {
 	try {
-		const data = await get({ id });
+		const data = await get({ db: context.db, id });
 
 		return { data, error: null };
 	} catch (error) {

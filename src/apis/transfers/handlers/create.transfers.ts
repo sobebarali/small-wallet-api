@@ -11,9 +11,10 @@ export default async function createTransfersHandler({
 	from,
 	to,
 	amount,
+	context,
 }: typePayload & { context: AppContext }): Promise<typeResult> {
 	try {
-		const data = await create({ from, to, amount });
+		const data = await create({ db: context.db, from, to, amount });
 
 		return { data, error: null };
 	} catch (error) {

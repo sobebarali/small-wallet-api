@@ -1,8 +1,12 @@
+import type { Database } from "bun:sqlite";
 import type { typeResultData } from "../types/create.accounts";
 
-export default async function create(): Promise<typeResultData> {
-	// TODO: Replace with your data access and return typeResultData.
-	// To return an error, throw a Refusal (from '../../../errors'):
-	//   throw new Refusal({ code: 'NOT_FOUND', message: 'Accounts not found', statusCode: 404 });
-	throw new Error("create accounts repository is not implemented");
+export default async function create({
+	db,
+}: {
+	db: Database;
+}): Promise<typeResultData> {
+	return db
+		.query("INSERT INTO accounts DEFAULT VALUES RETURNING id, balance")
+		.get() as typeResultData;
 }

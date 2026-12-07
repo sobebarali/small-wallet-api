@@ -1,6 +1,6 @@
 # Wallet service
 
-Status: nothing built yet. `**(v1)**` is the core increment in progress: create account, deposit, transfer, read balance, no balance below zero.
+Status: v1 built (create account, deposit, transfer, read balance, no balance below zero); `bun test` 50 pass. QA against the running server pending. Next: v2 idempotency keys.
 
 A small HTTP wallet: accounts hold a balance in paise, money comes in by deposit and moves between accounts by transfer.
 

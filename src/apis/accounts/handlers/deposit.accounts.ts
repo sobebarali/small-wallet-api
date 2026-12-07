@@ -10,9 +10,10 @@ import type {
 export default async function depositAccountsHandler({
 	id,
 	amount,
+	context,
 }: typePayload & { context: AppContext }): Promise<typeResult> {
 	try {
-		const data = await deposit({ id, amount });
+		const data = await deposit({ db: context.db, id, amount });
 
 		return { data, error: null };
 	} catch (error) {

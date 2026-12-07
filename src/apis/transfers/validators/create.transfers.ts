@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { accountId, amount } from "../../shared.validators";
 import type { typePayload } from "../types/create.transfers";
 
 export const payloadSchema = z.object({
-	from: z.number(),
-	to: z.number(),
-	amount: z.number(),
+	from: accountId,
+	to: accountId,
+	amount,
 }) satisfies z.ZodType<typePayload>;
 
 export const validatePayload = (

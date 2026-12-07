@@ -1,15 +1,18 @@
+import type { Database } from "bun:sqlite";
 import type { typePayload, typeResultData } from "../types/deposit.accounts";
+import { creditAccount } from "./credit.accounts";
+import { findAccount } from "./find.accounts";
 
 export default async function deposit({
+	db,
 	id,
 	amount,
-}: typePayload): Promise<typeResultData> {
-	// TODO: Replace with your data access and return typeResultData.
-	// To return an error, throw a Refusal (from '../../../errors'):
-	//   throw new Refusal({ code: 'NOT_FOUND', message: 'Accounts not found', statusCode: 404 });
-	const received = Object.keys({ id, amount }).join(", ");
-
-	throw new Error(
-		`deposit accounts repository is not implemented (received: ${received})`,
-	);
+}: typePayload & { db: Database }): Promise<typeResultData> {
+	return db
+		.transaction(() => {
+			findAccount(db, id);
+			creditAccount(db, id, amount);
+			return findAccount(db, id);
+		})
+		.immediate();
 }
