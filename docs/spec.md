@@ -1,6 +1,6 @@
 # Wallet service
 
-Status: v1 QA-verified 2026-12-07 on `9f57914`. v2 QA-verified 2026-12-07 on `aa53343`. `**(v3)**` concurrency test built: no API change; `src/concurrency.test.ts` runs Check 21–23 (8 child processes × 300 transfers on one file); `bun test` 69 pass; each concurrency guard shown to bite. QA against the running server pending.
+Status: v1 QA-verified 2026-12-07 on `9f57914`. v2 QA-verified 2026-12-07 on `aa53343`. `**(v3)**` QA-verified 2026-12-07 on `ab6a3c1`: concurrency test, no API change; `src/concurrency.test.ts` runs Check 21–23 (8 child processes × 300 transfers on one file); `bun test` 69 pass; each concurrency guard shown to bite. QA: 153 rows over HTTP, 0 failures, incl. 600 parallel transfers split across two server processes on one `DB_PATH` (every mid-run read summed to the seed, each balance reconciled) and 20 same-key transfers across both servers (one effect); logs 501/501 and 311/311, no 5xx.
 
 A small HTTP wallet: accounts hold a balance in paise, money comes in by deposit and moves between accounts by transfer.
 
@@ -96,7 +96,6 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
 
 - **Restart test** — stretch increment v4. v1 already writes to a file at `DB_PATH`; v4 proves it survives.
 - **Load or latency targets** — v3 proves correctness under contention, not throughput. A writer that waits past 5000 ms gets `500`; add a 503 with `Retry-After` when a client needs to tell overload from a bug.
-- **Concurrency QA over HTTP with many server processes** — one server process serialises handlers; the cross-process test in `bun test` covers separate connections. Add when the service runs more than one process.
 - **`Idempotent-Replayed: true` response header** — Stripe-only and optional; a replay is visible in the unchanged balances. Add when a client needs to tell a replay from a first answer.
 - **Key expiry, per-client key scope, 409 for a key in flight** — one process and no caller identity; see research.
 - **Transfer history / ledger entries** — no endpoint reads them; balances are enough for the task.
