@@ -1,6 +1,6 @@
 # Wallet service
 
-Status: v1 built (create account, deposit, transfer, read balance, no balance below zero); `bun test` 50 pass. QA against the running server pending. Next: v2 idempotency keys.
+Status: v1 built and QA-verified 2026-12-07 on `9f57914` (64 HTTP rows against the running server, every request matched to its log line, 0 failures). `bun test`: 50 pass. Next: v2 idempotency keys.
 
 A small HTTP wallet: accounts hold a balance in paise, money comes in by deposit and moves between accounts by transfer.
 
@@ -76,6 +76,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 - **Double-entry deposits from an external account** — direct credit meets the task (see research).
 - **Currency per account** — the task fixes one unit, paise.
 - **Pending / two-phase transfers, overdraft limits, account closing** — category features (TigerBeetle) the task does not ask for.
+- **JSON body for unknown routes** — `GET /nope` returns Hono's default `404` with `text/plain` `404 Not Found`, not the error body. Found by QA 2026-12-07. Needs a new code (e.g. `ROUTE_NOT_FOUND`), so it is a contract change for a later increment.
 - **List endpoints, pagination, auth** — out of scope for the task.
 
 ## Check
