@@ -21,7 +21,7 @@ Server starts on http://localhost:3000.
 
 ## Status
 
-v1 core is built: the four endpoints below, with tests (`bun test`). Idempotency keys, the concurrency test and the restart test are the next increments. Contract: [`docs/spec.md`](docs/spec.md). Data lives in `wallet.sqlite` (set `DB_PATH` to change it).
+v1 core is built: the four endpoints below, with tests (`bun test`). v2 adds idempotency keys. The concurrency test and the restart test are the next increments. Contract: [`docs/spec.md`](docs/spec.md). Data lives in `wallet.sqlite` (set `DB_PATH` to change it).
 
 ## API
 
@@ -34,15 +34,15 @@ v1 core is built: the four endpoints below, with tests (`bun test`). Idempotency
 
 Amounts are positive integers in paise (1 … 2^53−1). Anything else is `400 VALIDATION_ERROR`.
 
-Errors are `{ "error": { "code", "message" } }`: `VALIDATION_ERROR` (400), `SAME_ACCOUNT` (400), `ACCOUNT_NOT_FOUND` (404), `INSUFFICIENT_FUNDS` (422), `BALANCE_LIMIT_EXCEEDED` (422). Full contract: [`docs/spec.md`](docs/spec.md).
+Errors are `{ "error": { "code", "message" } }`: `VALIDATION_ERROR` (400), `SAME_ACCOUNT` (400), `ACCOUNT_NOT_FOUND` (404), `INSUFFICIENT_FUNDS` (422), `BALANCE_LIMIT_EXCEEDED` (422), `IDEMPOTENCY_KEY_REUSED` (422). Full contract: [`docs/spec.md`](docs/spec.md).
 
-Planned (v2): an optional `Idempotency-Key` header, so a repeated request does not move money a second time.
+Deposits and transfers accept an optional `Idempotency-Key` header (1–255 characters, UUID v4 recommended). Sending the same request again with the same key returns the first answer and moves no money. The same key with a different request is `422 IDEMPOTENCY_KEY_REUSED`. Keys do not expire.
 
 ## Design rules
 
 - `balance INTEGER NOT NULL CHECK (balance >= 0 AND balance <= 2^53−1)`: the database itself refuses a negative balance, or one a JS number cannot hold exactly.
 - A transfer runs in one `BEGIN IMMEDIATE` transaction. The debit is `UPDATE ... SET balance = balance - ? WHERE id = ? AND balance >= ?`. If it changes 0 rows, the transfer is refused and nothing is written.
-- Planned (v2): idempotency keys in a table with the key as primary key, inserted in the same transaction as the transfer.
+- Idempotency keys live in `idempotency_keys` (key = primary key). Lookup, the money change and the key insert share one transaction; the money change runs as a savepoint, so a refusal is saved under the key without keeping any partial write.
 - SQLite allows one writer at a time, so concurrent transfers serialize and cannot create or lose money.
 
 ## Tests
@@ -55,6 +55,6 @@ Each layer is tested against real SQLite in memory: repositories (`src/apis/*/re
 
 - A transfer that succeeds and moves the right amount.
 - A transfer that is refused because the balance would go below zero.
-- Planned stretch: the same request sent twice with one `Idempotency-Key` has the effect of one.
+- The same request sent twice with one `Idempotency-Key` has the effect of one (`src/index.test.ts`, `src/apis/idempotency.test.ts`).
 - Planned stretch: many transfers run at the same time, and the total across all accounts stays the same.
 - Planned stretch: data is still there after the database is closed and reopened.

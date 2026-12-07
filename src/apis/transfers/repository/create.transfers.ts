@@ -2,6 +2,7 @@ import type { Database } from "bun:sqlite";
 import { Refusal } from "../../../errors";
 import { creditAccount } from "../../accounts/repository/credit.accounts";
 import { findAccount } from "../../accounts/repository/find.accounts";
+import { idempotent } from "../../idempotency";
 import type { typePayload, typeResultData } from "../types/create.transfers";
 
 export default async function create({
@@ -9,7 +10,22 @@ export default async function create({
 	from,
 	to,
 	amount,
+	idempotencyKey,
 }: typePayload & { db: Database }): Promise<typeResultData> {
+	return idempotent(
+		db,
+		idempotencyKey,
+		`transfer ${JSON.stringify({ from, to, amount })}`,
+		() => transfer(db, from, to, amount),
+	);
+}
+
+function transfer(
+	db: Database,
+	from: number,
+	to: number,
+	amount: number,
+): typeResultData {
 	if (from === to) {
 		throw new Refusal({
 			code: "SAME_ACCOUNT",

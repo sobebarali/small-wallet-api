@@ -207,3 +207,112 @@ describe("unexpected errors", () => {
 		expect(JSON.stringify(body)).not.toContain("at ");
 	});
 });
+
+describe("(v2) idempotency keys", () => {
+	const keyed = (path: string, body: unknown, key: string) =>
+		app.request(path, {
+			method: "POST",
+			headers: { "content-type": "application/json", "Idempotency-Key": key },
+			body: JSON.stringify(body),
+		});
+
+	test("13. transfer twice with one key: same answer, one effect", async () => {
+		const a = await newAccount(10000);
+		const b = await newAccount();
+		const body = { from: a, to: b, amount: 3000 };
+		const first = await json(await keyed("/transfers", body, "K"));
+		const second = await json(await keyed("/transfers", body, "K"));
+		expect(first.status).toBe(200);
+		expect(second).toEqual(first);
+		expect([await balanceOf(a), await balanceOf(b)]).toEqual([7000, 3000]);
+	});
+
+	test("14. deposit twice with one key: same answer, one effect", async () => {
+		const a = await newAccount();
+		const first = await json(
+			await keyed(`/accounts/${a}/deposits`, { amount: 500 }, "D"),
+		);
+		const second = await json(
+			await keyed(`/accounts/${a}/deposits`, { amount: 500 }, "D"),
+		);
+		expect(first).toEqual({ status: 200, body: { id: a, balance: 500 } });
+		expect(second).toEqual(first);
+		expect(await balanceOf(a)).toBe(500);
+	});
+
+	test("15. no key: two requests, two effects", async () => {
+		const a = await newAccount();
+		await post(`/accounts/${a}/deposits`, { amount: 500 });
+		await post(`/accounts/${a}/deposits`, { amount: 500 });
+		expect(await balanceOf(a)).toBe(1000);
+	});
+
+	test("16. key reused for another amount, account or endpoint: 422 IDEMPOTENCY_KEY_REUSED", async () => {
+		const a = await newAccount(10000);
+		const b = await newAccount();
+		await keyed("/transfers", { from: a, to: b, amount: 100 }, "K");
+		for (const [path, body] of [
+			["/transfers", { from: a, to: b, amount: 101 }],
+			["/transfers", { from: b, to: a, amount: 100 }],
+			[`/accounts/${a}/deposits`, { amount: 100 }],
+		] as const) {
+			const res = await json(await keyed(path, body, "K"));
+			expect(res.status).toBe(422);
+			expect(res.body.error.code).toBe("IDEMPOTENCY_KEY_REUSED");
+		}
+		expect([await balanceOf(a), await balanceOf(b)]).toEqual([9900, 100]);
+		expect(
+			(await keyed("/transfers", { from: a, to: b, amount: 100 }, "K")).status,
+		).toBe(200);
+		expect([await balanceOf(a), await balanceOf(b)]).toEqual([9900, 100]);
+	});
+
+	test("17. a refused transfer stays refused on replay, even after a deposit", async () => {
+		const a = await newAccount(100);
+		const b = await newAccount();
+		const body = { from: a, to: b, amount: 500 };
+		const first = await json(await keyed("/transfers", body, "R"));
+		expect(first.status).toBe(422);
+		expect(first.body.error.code).toBe("INSUFFICIENT_FUNDS");
+		await post(`/accounts/${a}/deposits`, { amount: 1000 });
+		expect(await json(await keyed("/transfers", body, "R"))).toEqual(first);
+		expect([await balanceOf(a), await balanceOf(b)]).toEqual([1100, 0]);
+	});
+
+	test("18. credit leg refused after the debit: refusal saved, debit rolled back", async () => {
+		const a = await newAccount(100);
+		const c = await newAccount(MAX_BALANCE - 10);
+		const body = { from: a, to: c, amount: 11 };
+		const first = await json(await keyed("/transfers", body, "L"));
+		expect(first.status).toBe(422);
+		expect(first.body.error.code).toBe("BALANCE_LIMIT_EXCEEDED");
+		expect(await json(await keyed("/transfers", body, "L"))).toEqual(first);
+		expect([await balanceOf(a), await balanceOf(c)]).toEqual([
+			100,
+			MAX_BALANCE - 10,
+		]);
+	});
+
+	test("19. empty or 256-character key: 400 VALIDATION_ERROR, nothing saved", async () => {
+		const a = await newAccount();
+		for (const key of ["", "x".repeat(256)]) {
+			const res = await json(
+				await keyed(`/accounts/${a}/deposits`, { amount: 1 }, key),
+			);
+			expect(res.status).toBe(400);
+			expect(res.body.error.code).toBe("VALIDATION_ERROR");
+		}
+		expect(await balanceOf(a)).toBe(0);
+		expect(
+			(await keyed(`/accounts/${a}/deposits`, { amount: 1 }, "x".repeat(255)))
+				.status,
+		).toBe(200);
+	});
+
+	test("a key in the body is ignored: only the header counts", async () => {
+		const a = await newAccount();
+		await post(`/accounts/${a}/deposits`, { amount: 1, idempotencyKey: "B" });
+		await post(`/accounts/${a}/deposits`, { amount: 1, idempotencyKey: "B" });
+		expect(await balanceOf(a)).toBe(2);
+	});
+});

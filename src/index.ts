@@ -77,16 +77,26 @@ export function createApp(db: Database) {
 		const input = validateDeposit({
 			...(await body(c)),
 			id: pathId(c.req.param("id")),
+			idempotencyKey: c.req.header("Idempotency-Key"),
 		});
 		if (!input.success)
-			return invalid(c, "amount must be an integer number of paise above 0");
+			return invalid(
+				c,
+				"amount must be an integer number of paise above 0; Idempotency-Key 1–255 characters",
+			);
 		return reply(c, await deposit({ ...input.data, context }));
 	});
 
 	app.post("/transfers", async (c) => {
-		const input = validateTransfer(await body(c));
+		const input = validateTransfer({
+			...(await body(c)),
+			idempotencyKey: c.req.header("Idempotency-Key"),
+		});
 		if (!input.success)
-			return invalid(c, "from, to and amount must be positive integers");
+			return invalid(
+				c,
+				"from, to and amount must be positive integers; Idempotency-Key 1–255 characters",
+			);
 		return reply(c, await createTransfer({ ...input.data, context }));
 	});
 

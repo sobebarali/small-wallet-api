@@ -33,4 +33,27 @@ describe("schema", () => {
 			db.query("SELECT $id AS id").get({} as Record<string, number>),
 		).toThrow();
 	});
+
+	test("(v2) idempotency_keys: key is the primary key", () => {
+		const db = openDb(":memory:");
+		const insert = () =>
+			db.run(
+				"INSERT INTO idempotency_keys (key, fingerprint, outcome) VALUES ('k', 'f', '{}')",
+			);
+		insert();
+		expect(insert).toThrow(/UNIQUE constraint failed/);
+	});
+
+	test("(v2) idempotency_keys: key length must be 1..255", () => {
+		const db = openDb(":memory:");
+		const insert = (key: string) =>
+			db
+				.query(
+					"INSERT INTO idempotency_keys (key, fingerprint, outcome) VALUES ($key, 'f', '{}')",
+				)
+				.run({ key });
+		expect(() => insert("")).toThrow(/CHECK constraint failed/);
+		expect(() => insert("x".repeat(256))).toThrow(/CHECK constraint failed/);
+		insert("x".repeat(255));
+	});
 });

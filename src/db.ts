@@ -10,6 +10,14 @@ CREATE TABLE IF NOT EXISTS accounts (
 	           CHECK (balance >= 0 AND balance <= ${MAX_BALANCE}),
 	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+-- ponytail: keys never expire; add a retention sweep (Stripe prunes at 24 h) when the table size matters.
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+	key         TEXT PRIMARY KEY CHECK (length(key) BETWEEN 1 AND 255),
+	fingerprint TEXT NOT NULL,
+	outcome     TEXT NOT NULL,
+	created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
 `;
 
 /**

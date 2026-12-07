@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { accountId, amount } from "../../shared.validators";
+import { accountId, amount, idempotencyKey } from "../../shared.validators";
 import type { typePayload } from "../types/deposit.accounts";
 
 export const payloadSchema = z.object({
 	id: accountId,
 	amount,
+	idempotencyKey,
 }) satisfies z.ZodType<typePayload>;
 
 export const validatePayload = (
