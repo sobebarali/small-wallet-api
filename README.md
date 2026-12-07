@@ -21,7 +21,7 @@ Server starts on http://localhost:3000.
 
 ## Status
 
-v1 core is built: the four endpoints below, with tests (`bun test`). v2 adds idempotency keys. The concurrency test and the restart test are the next increments. Contract: [`docs/spec.md`](docs/spec.md). Data lives in `wallet.sqlite` (set `DB_PATH` to change it).
+v1 core is built: the four endpoints below, with tests (`bun test`). v2 adds idempotency keys. v3 adds the concurrency test. The restart test is the next increment. Contract: [`docs/spec.md`](docs/spec.md). Data lives in `wallet.sqlite` (set `DB_PATH` to change it).
 
 ## API
 
@@ -56,5 +56,5 @@ Each layer is tested against real SQLite in memory: repositories (`src/apis/*/re
 - A transfer that succeeds and moves the right amount.
 - A transfer that is refused because the balance would go below zero.
 - The same request sent twice with one `Idempotency-Key` has the effect of one (`src/index.test.ts`, `src/apis/idempotency.test.ts`).
-- Planned stretch: many transfers run at the same time, and the total across all accounts stays the same.
+- Many transfers run at the same time, in one process and in 8 processes on one database file. The total across all accounts stays the same, no balance goes below zero, and each balance matches the transfers that succeeded (`src/concurrency.test.ts`).
 - Planned stretch: data is still there after the database is closed and reopened.
