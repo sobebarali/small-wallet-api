@@ -1,12 +1,20 @@
 {
-  "name": "small-wallet-api",
-  "scripts": {
-    "dev": "bun run --hot src/index.ts"
-  },
-  "dependencies": {
-    "hono": "^4.13.16"
-  },
-  "devDependencies": {
-    "@types/bun": "latest"
-  }
+	"name": "small-wallet-api",
+	"scripts": {
+		"dev": "bun run --hot src/index.ts",
+		"start": "bun run src/index.ts",
+		"test": "bun test",
+		"check-types": "tsc --noEmit",
+		"check": "biome check .",
+		"check:fix": "biome check --write ."
+	},
+	"dependencies": {
+		"hono": "^4.13.16",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"@types/bun": "latest",
+		"typescript": "7.0.2"
+	}
 }

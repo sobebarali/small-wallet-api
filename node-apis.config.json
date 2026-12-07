@@ -1,0 +1,9 @@
+{
+	"version": "2.0.0",
+	"paths": { "apisDir": "src/apis" },
+	"handlers": {
+		"context": { "type": "AppContext", "from": "./src/context" },
+		"errors": "throw",
+		"errorsFile": "./src/errors"
+	}
+}

@@ -25,12 +25,12 @@ Scaffold only. `src/index.ts` is the Hono hello-world. The API below is the plan
 
 ## Planned API
 
-| Method | Path | Body | Purpose |
-|---|---|---|---|
-| `POST` | `/accounts` | — | Create an account with balance 0 |
-| `POST` | `/accounts/:id/deposit` | `{ "amount": 5000 }` | Deposit paise into an account |
-| `POST` | `/transfers` | `{ "from": 1, "to": 2, "amount": 2500 }` | Move paise between two accounts |
-| `GET` | `/accounts/:id` | — | Read the balance |
+| Method | Path                    | Body                                     | Purpose                          |
+| ------ | ----------------------- | ---------------------------------------- | -------------------------------- |
+| `POST` | `/accounts`             | —                                        | Create an account with balance 0 |
+| `POST` | `/accounts/:id/deposit` | `{ "amount": 5000 }`                     | Deposit paise into an account    |
+| `POST` | `/transfers`            | `{ "from": 1, "to": 2, "amount": 2500 }` | Move paise between two accounts  |
+| `GET`  | `/accounts/:id`         | —                                        | Read the balance                 |
 
 Amounts are positive integers in paise. Floats are rejected.
 
