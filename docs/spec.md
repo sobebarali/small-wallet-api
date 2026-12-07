@@ -1,6 +1,6 @@
 # Wallet service
 
-Status: v1 QA-verified 2026-12-07 on `9f57914`. v2 QA-verified 2026-12-07 on `aa53343`. `**(v3)**` QA-verified 2026-12-07 on `ab6a3c1`: concurrency test, no API change; `src/concurrency.test.ts` runs Check 21–23 (8 child processes × 300 transfers on one file); `bun test` 69 pass; each concurrency guard shown to bite. QA: 153 rows over HTTP, 0 failures, incl. 600 parallel transfers split across two server processes on one `DB_PATH` (every mid-run read summed to the seed, each balance reconciled) and 20 same-key transfers across both servers (one effect); logs 501/501 and 311/311, no 5xx.
+Status: v1 QA-verified 2026-12-07 on `b0233b0`. v2 QA-verified 2026-12-07 on `af5b927`. `**(v3)**` QA-verified 2026-12-07 on `575914e`: concurrency test, no API change; `src/concurrency.test.ts` runs Check 21–23 (8 child processes × 300 transfers on one file); `bun test` 69 pass; each concurrency guard shown to bite. QA: 153 rows over HTTP, 0 failures, incl. 600 parallel transfers split across two server processes on one `DB_PATH` (every mid-run read summed to the seed, each balance reconciled) and 20 same-key transfers across both servers (one effect); logs 501/501 and 311/311, no 5xx.
 
 A small HTTP wallet: accounts hold a balance in paise, money comes in by deposit and moves between accounts by transfer.
 
